@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GUESS JEANS TETRIS</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --denim-blue: #1e2d42;
+            --denim-dark: #0d1624;
+            --stitch-orange: #d97706;
+            --stitch-gold: #f59e0b;
+            --leather-tan: #8b5a2b;
+            --leather-light: #cd853f;
+            --leather-dark: #5c3a21;
+            --guess-red: #d31211;
+            --rivet-copper: #c2410c;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--denim-dark);
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 4px),
+                repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.15) 0px, rgba(0, 0, 0, 0.15) 1px, transparent 1px, transparent 4px),
+                linear-gradient(135deg, #18253c 0%, #0a0f18 100%);
+            background-size: 8px 8px, 8px 8px, 100% 100%;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px 10px;
+        }
+
+        /* Ambient subtle light glow */
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header {
+            z-index: 10;
+            margin-bottom: 15px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Leather Brand Label Patch */
+        .leather-brand-patch {
+            background: linear-gradient(135deg, var(--leather-light) 0%, var(--leather-tan) 50%, var(--leather-dark) 100%);
+            border: 2px solid #50220a;
+            outline: 2px dashed var(--stitch-gold);
+            outline-offset: -5px;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.6), 0 8px 20px rgba(0,0,0,0.5);
+            border-radius: 4px;
+            padding: 10px 25px;
+            position: relative;
+            transform: rotate(-1deg);
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+        }
+        .leather-brand-patch:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+
+        .leather-brand-patch::before, .leather-brand-patch::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #f59e0b, #78350f 70%);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: inset 1px 1px 1px rgba(255,255,255,0.3), 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .leather-brand-patch::before { left: 8px; }
+        .leather-brand-patch::after { right: 8px; }
+
+        .brand-title {
+            font-family: 'Cinzel', serif;
+            font-size: 24px;
+            font-weight: 900;
+            color: #3b1e08;
+            text-shadow: 1px 1px 1px rgba(255,255,255,0.25), -1px -1px 1px rgba(0,0,0,0.7);
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            font-weight: 600;
+            color: #ffd6a5;
+            letter-spacing: 3px;
+            text-shadow: -1px -1px 1px rgba(0,0,0,0.5);
+            margin-top: 2px;
+        }
+
+        /* Main Game Layout */
+        .game-layout {
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+            align-items: flex-start;
+            max-width: 1000px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Panels sharing Denim theme */
+        .denim-panel {
+            background-color: #121926;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 2px),
+                linear-gradient(to bottom, #162235, #0f1724);
+            border: 3px solid #0f1725;
+            outline: 2px dashed var(--stitch-orange);
+            outline-offset: -5px;
+            border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0,0,0,0.8);
+            padding: 15px;
+            color: #e2e8f0;
+            position: relative;
+        }
+
+        /* Panels styled like jeans back pockets */
+        .pocket-panel {
+            min-width: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        /* Decorative Pocket Stitching (Arc shape) */
+        .pocket-stitch {
+            width: 80%;
+            height: 15px;
+            border-bottom: 2px dashed rgba(217, 119, 6, 0.4);
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .panel-title {
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            color: var(--stitch-gold);
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* Canvas Display Boxes */
+        .display-box {
+            background-color: rgba(5, 8, 15, 0.85);
+            border: 2px solid #1e293b;
+            border-radius: 4px;
+            padding: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.9);
+        }
+
+        /* Game Board Area */
+        .board-container {
+            position: relative;
+        }
+
+        .board-outer {
+            border: 5px solid #141e30;
+            outline: 3px dashed var(--stitch-orange);
+            outline-offset: 4px;
+            border-radius: 8px;
+            background-color: #080c14;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), inset 0 0 30px rgba(0,0,0,0.95);
+            padding: 2px;
+            position: relative;
+        }
+
+        /* Copper Rivets positioning */
+        .rivet {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle at 35% 35%, #f59e0b, #c2410c 60%, #7c2d12);
+            border-radius: 50%;
+            box-shadow: inset 1px 1px 1px rgba(255,255,255,0.4), 0 2px 3px rgba(0,0,0,0.5);
+            z-index: 11;
+        }
+        .rivet-tl { top: -9px; left: -9px; }
+        .rivet-tr { top: -9px; right: -9px; }
+        .rivet-bl { bottom: -9px; left: -9px; }
+        .rivet-br { bottom: -9px; right: -9px; }
+
+        canvas#board {
+            display: block;
+            background-color: transparent;
+        }
+
+        /* Sidebars */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Leather Stats Box */
+        .leather-stats {
+            background: linear-gradient(135deg, #b47539 0%, var(--leather-tan) 60%, #6f3e18 100%);
+            border: 2px solid #4a2107;
+            outline: 1.5px dashed var(--stitch-gold);
+            outline-offset: -4px;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.7), 0 4px 10px rgba(0,0,0,0.4);
+            border-radius: 4px;
+            padding: 12px;
+            width: 100%;
+            font-family: 'Outfit', sans-serif;
+            color: #3b1e08;
+            text-shadow: 0.5px 0.5px 0px rgba(255,255,255,0.2), -0.5px -0.5px 1px rgba(0,0,0,0.5);
+        }
+
+        .stat-group {
+            margin-bottom: 8px;
+            border-bottom: 1px dotted rgba(92, 58, 33, 0.4);
+            padding-bottom: 5px;
+        }
+        .stat-group:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #3a1c05;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 800;
+            text-align: right;
+            font-family: 'Outfit', sans-serif;
+            color: #fffdec;
+            text-shadow: 1px 2px 2px rgba(0,0,0,0.7);
+        }
+
+        /* Controls Panel Label */
+        .controls-patch {
+            border: 2px dashed rgba(217, 119, 6, 0.6);
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #94a3b8;
+            width: 130px;
+        }
+        .controls-patch p {
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .controls-patch span {
+            color: var(--stitch-gold);
+            font-weight: 600;
+        }
+
+        /* Interactive Buttons */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .copper-btn {
+            background: radial-gradient(circle at 45% 45%, #ea580c 0%, #c2410c 60%, #9a3412 100%);
+            border: 2px solid #7c2d12;
+            color: #ffedd5;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 1px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-shadow: 0 -1px 1px rgba(0,0,0,0.5), 1px 1px 1px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.25);
+            transition: all 0.1s ease;
+            outline: none;
+            width: 100%;
+            text-align: center;
+        }
+        .copper-btn:hover {
+            background: radial-gradient(circle at 45% 45%, #f97316 0%, #ea580c 60%, #c2410c 100%);
+            box-shadow: 0 5px 8px rgba(0,0,0,0.5), inset 0 2px 2px rgba(255,255,255,0.3);
+        }
+        .copper-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 3px rgba(0,0,0,0.3), inset 0 1px 1px rgba(0,0,0,0.6);
+        }
+        
+        .copper-btn.muted {
+            background: radial-gradient(circle at 45% 45%, #64748b 0%, #475569 60%, #334155 100%);
+            border: 2px solid #1e293b;
+            color: #cbd5e1;
+        }
+
+        /* Game Screen Overlay Modals */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(6, 10, 18, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.hidden {
+            display: none;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* Retro Guess Triangle Emblem for Screen Overlays */
+        .overlay-logo {
+            margin-bottom: 20px;
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.6));
+        }
+
+        .overlay h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 26px;
+            color: #fff;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 6px rgba(0,0,0,0.8);
+        }
+
+        .overlay p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 25px;
+            max-width: 220px;
+            line-height: 1.5;
+        }
+
+        /* Mobile Touch Controls */
+        .mobile-controls {
+            display: none; /* Shown via JS detect or Media Queries */
+            width: 100%;
+            max-width: 480px;
+            margin-top: 15px;
+            z-index: 10;
+        }
+
+        .mobile-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .mobile-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .mobile-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Round Copper Buttons for D-Pad touch controls */
+        .touch-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #d97706, #b45309 60%, #78350f);
+            border: 3px solid #78350f;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5), inset 1px 1px 2px rgba(255,255,255,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: #ffedd5;
+            font-weight: bold;
+            font-size: 18px;
+            transition: transform 0.05s ease, box-shadow 0.05s ease;
+            touch-action: manipulation;
+        }
+        
+        .touch-btn:active {
+            transform: scale(0.92) translateY(2px);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.3), inset 0 1px 1px rgba(0,0,0,0.6);
+        }
+
+        .touch-btn.wide {
+            width: 90px;
+            border-radius: 25px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive Layout Rules */
+        @media (max-width: 620px) {
+            body {
+                padding: 10px 5px;
+            }
+            .game-layout {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            .sidebar {
+                flex-direction: row;
+                width: 100%;
+                max-width: 320px;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .pocket-panel {
+                flex: 1;
+                min-width: 0;
+                padding: 8px;
+            }
+            .panel-title {
+                font-size: 11px;
+                margin-bottom: 5px;
+            }
+            .controls-patch {
+                display: none; /* Hide keyboard controls on mobile viewports */
+            }
+            .leather-stats {
+                flex: 1.2;
+                padding: 8px;
+            }
+            .stat-group {
+                margin-bottom: 4px;
+                padding-bottom: 2px;
+            }
+            .stat-label {
+                font-size: 9px;
+            }
+            .stat-value {
+                font-size: 15px;
+            }
+            .btn-group {
+                flex: 1;
+                gap: 4px;
+            }
+            .copper-btn {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+            .mobile-controls {
+                display: block; /* Show touch controls on small screens */
+            }
+        }
+
+        @media (max-height: 700px) and (min-width: 621px) {
+            /* Vertical compression for shorter desktop screens */
+            body {
+                padding: 10px;
+            }
+            .leather-brand-patch {
+                padding: 6px 15px;
+                margin-bottom: 5px;
+            }
+            .brand-title {
+                font-size: 18px;
+            }
+            .game-layout {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <header>
+        <div class="leather-brand-patch">
+            <h1 class="brand-title">GUESS</h1>
+            <div class="brand-subtitle">JEANS CLASSIC</div>
+        </div>
+    </header>
+
+    <main class="game-layout">
+        <!-- LEFT SIDEBAR: Hold & Controls -->
+        <aside class="sidebar" aria-label="왼쪽 사이드바">
+            <section class="denim-panel pocket-panel" aria-label="보관 칸">
+                <div class="pocket-stitch"></div>
+                <h2 class="panel-title">HOLD</h2>
+                <div class="display-box">
+                    <canvas id="holdCanvas" width="90" height="90"></canvas>
+                </div>
+            </section>
+
+            <section class="denim-panel controls-patch" aria-label="조작 안내">
+                <h2 class="panel-title" style="color: #94a3b8; font-size:11px; border-bottom:1px dashed rgba(255,255,255,0.1); padding-bottom:5px;">CONTROLS</h2>
+                <p><span>← →</span> 이동</p>
+                <p><span>↑</span> 회전</p>
+                <p><span>↓</span> 소프트 드롭</p>
+                <p><span>Space</span> 하드 드롭</p>
+                <p><span>Shift / C</span> 보관 (Hold)</p>
+                <p><span>P</span> 일시정지</p>
+            </section>
+        </aside>
+
+        <!-- CENTER: Main Game Board -->
+        <section class="board-container" aria-label="게임 보드">
+            <div class="board-outer">
+                <!-- Decorative Corner Rivets -->
+                <div class="rivet rivet-tl"></div>
+                <div class="rivet rivet-tr"></div>
+                <div class="rivet rivet-bl"></div>
+                <div class="rivet rivet-br"></div>
+
+                <!-- Overlay Screens -->
+                <!-- 1. START OVERLAY -->
+                <div id="startOverlay" class="overlay">
+                    <div class="overlay-logo">
+                        <svg width="90" height="78" viewBox="0 0 100 87">
+                            <polygon points="5,5 95,5 50,82" fill="#fffbf5" stroke="#d31211" stroke-width="7" stroke-linejoin="round"/>
+                            <text x="50" y="24" font-family="'Outfit', sans-serif" font-weight="900" font-size="11" fill="#d31211" text-anchor="middle" letter-spacing="1">GUESS</text>
+                            <text x="50" y="32" font-family="'Outfit', sans-serif" font-weight="600" font-size="5" fill="#d31211" text-anchor="middle" letter-spacing="0.5">U. S. A.</text>
+                            <path d="M 43,45 C 43,38 47,35 50,35 C 54,35 57,38 57,43 C 57,48 50,50 50,55" fill="none" stroke="#d31211" stroke-width="5" stroke-linecap="round"/>
+                            <polygon points="50,68 47,63 53,63" fill="#d31211"/>
+                            <text x="50" y="76" font-family="'Outfit', sans-serif" font-weight="600" font-size="4" fill="#000" text-anchor="middle" letter-spacing="0.2">WASHED JEANS</text>
+                        </svg>
+                    </div>
+                    <h2>DENIM TETRIS</h2>
+                    <p>게스 진 스타일의 복고풍 고품격 데님 테트리스를 즐겨보세요.</p>
+                    <button id="start-btn" class="copper-btn" style="padding: 12px 30px; font-size:15px; border-radius:25px; width:auto; max-width:200px;">게임 시작</button>
+                </div>
+
+                <!-- 2. PAUSE OVERLAY -->
+                <div id="pauseOverlay" class="overlay hidden">
+                    <h2>PAUSED</h2>
+                    <p>잠시 쉬어가는 중입니다.</p>
+                    <button id="resume-btn" class="copper-btn" style="padding: 10px 25px; font-size:14px; width:auto; margin-bottom:10px;">계속 하기</button>
+                </div>
+
+                <!-- 3. GAME OVER OVERLAY -->
+                <div id="gameoverOverlay" class="overlay hidden">
+                    <h2 style="color: #ef4444;">GAME OVER</h2>
+                    <p id="finalScoreText">최종 점수: 0</p>
+                    <button id="restart-btn" class="copper-btn" style="padding: 12px 30px; font-size:14px; width:auto;">다시 시작</button>
+                </div>
+
+                <!-- Main Game Canvas -->
+                <canvas id="board" width="300" height="600"></canvas>
+            </div>
+        </section>
+
+        <!-- RIGHT SIDEBAR: Next pieces & Leather Stats -->
+        <aside class="sidebar" aria-label="오른쪽 사이드바">
+            <section class="denim-panel pocket-panel" aria-label="다음 블록">
+                <div class="pocket-stitch"></div>
+                <h2 class="panel-title">NEXT</h2>
+                <div class="display-box">
+                    <canvas id="nextCanvas" width="90" height="240"></canvas>
+                </div>
+            </section>
+
+            <!-- Leather Stats Tag -->
+            <section class="leather-stats" aria-label="통계">
+                <div class="stat-group">
+                    <div class="stat-label">SCORE</div>
+                    <div id="score" class="stat-value">000000</div>
+                </div>
+                <div class="stat-group">
+                    <div class="stat-label">LEVEL</div>
+                    <div id="level" class="stat-value">01</div>
+                </div>
+                <div class="stat-group">
+                    <div class="stat-label">LINES</div>
+                    <div id="lines" class="stat-value">000</div>
+                </div>
+            </section>
+
+            <div class="btn-group">
+                <button id="pause-btn" class="copper-btn">일시정지</button>
+                <button id="mute-btn" class="copper-btn">소리 켜기</button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- MOBILE TOUCH CONTROLS PANEL -->
+    <footer class="mobile-controls" aria-label="모바일 조작기">
+        <div class="mobile-row">
+            <div class="mobile-group">
+                <button id="touch-hold" class="touch-btn wide">Hold</button>
+            </div>
+            <div class="mobile-group" style="gap: 15px;">
+                <button id="touch-rot-ccw" class="touch-btn" aria-label="왼쪽 회전">↺</button>
+                <button id="touch-rot-cw" class="touch-btn" aria-label="오른쪽 회전">↻</button>
+            </div>
+        </div>
+        <div class="mobile-row">
+            <div class="mobile-group" style="gap: 12px;">
+                <button id="touch-left" class="touch-btn" aria-label="왼쪽 이동">←</button>
+                <button id="touch-right" class="touch-btn" aria-label="오른쪽 이동">→</button>
+            </div>
+            <div class="mobile-group" style="gap: 12px;">
+                <button id="touch-soft" class="touch-btn" aria-label="소프트 드롭">↓</button>
+                <button id="touch-hard" class="touch-btn" aria-label="하드 드롭">▼</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Tetris Logic & Audio Synthesizer Script -->
+    <script>
+        // --- CONSTANTS & CONFIGS ---
+        const COLS = 10;
+        const ROWS = 20;
+        const BLOCK_SIZE = 30;
+        const BOARD_WIDTH = COLS * BLOCK_SIZE;
+        const BOARD_HEIGHT = ROWS * BLOCK_SIZE;
+
+        // Tetromino shapes & names
+        const SHAPES = {
+            I: [
+                [0,0,0,0],
+                [1,1,1,1],
+                [0,0,0,0],
+                [0,0,0,0]
+            ],
+            J: [
+                [1,0,0],
+                [1,1,1],
+                [0,0,0]
+            ],
+            L: [
+                [0,0,1],
+                [1,1,1],
+                [0,0,0]
+            ],
+            O: [
+                [1,1],
+                [1,1]
+            ],
+            S: [
+                [0,1,1],
+                [1,1,0],
+                [0,0,0]
+            ],
+            T: [
+                [0,1,0],
+                [1,1,1],
+                [0,0,0]
+            ],
+            Z: [
+                [1,1,0],
+                [0,1,1],
+                [0,0,0]
+            ]
+        };
+
+        // Denim Wash Colors mapping (light shade, dark shade)
+        const WASH_COLORS = {
+            I: { light: '#a5f3fc', dark: '#0891b2' },   // Ice Wash (Cyan)
+            J: { light: '#60a5fa', dark: '#1d4ed8' },   // Raw Indigo (Blue)
+            L: { light: '#f97316', dark: '#c2410c' },   // Duck Canvas (Orange)
+            O: { light: '#fde047', dark: '#ca8a04' },   // Golden Bleach (Yellow)
+            S: { light: '#4ade80', dark: '#15803d' },   // Sage Denim (Green)
+            T: { light: '#c084fc', dark: '#7e22ce' },   // Grape Overdye (Purple)
+            Z: { light: '#f43f5e', dark: '#be123c' }    // Selvedge Red (Red)
+        };
+
+        // Standard SRS Wall Kicks offsets
+        const WALL_KICKS_3X3 = {
+            '0->1': [[0,0], [-1,0], [-1,1], [0,-2], [-1,-2]],
+            '1->0': [[0,0], [1,0], [1,-1], [0,2], [1,2]],
+            '1->2': [[0,0], [1,0], [1,-1], [0,2], [1,2]],
+            '2->1': [[0,0], [-1,0], [-1,1], [0,-2], [-1,-2]],
+            '2->3': [[0,0], [1,0], [1,1], [0,-2], [1,-2]],
+            '3->2': [[0,0], [-1,0], [-1,-1], [0,2], [-1,2]],
+            '3->0': [[0,0], [-1,0], [-1,-1], [0,2], [-1,2]],
+            '0->3': [[0,0], [1,0], [1,1], [0,-2], [1,-2]]
+        };
+
+        const WALL_KICKS_I = {
+            '0->1': [[0,0], [-2,0], [1,0], [-2,-1], [1,2]],
+            '1->0': [[0,0], [2,0], [-1,0], [2,1], [-1,-2]],
+            '1->2': [[0,0], [-1,0], [2,0], [-1,2], [2,-1]],
+            '2->1': [[0,0], [1,0], [-2,0], [1,-2], [-2,1]],
+            '2->3': [[0,0], [2,0], [-1,0], [2,1], [-1,-2]],
+            '3->2': [[0,0], [-2,0], [1,0], [-2,-1], [1,2]],
+            '3->0': [[0,0], [1,0], [-2,0], [1,-2], [-2,1]],
+            '0->3': [[0,0], [-1,0], [2,0], [-1,2], [2,-1]]
+        };
+
+        // --- GAME VARIABLES ---
+        let boardCtx = document.getElementById('board').getContext('2d');
+        let nextCtx = document.getElementById('nextCanvas').getContext('2d');
+        let holdCtx = document.getElementById('holdCanvas').getContext('2d');
+
+        let grid = [];
+        let score = 0;
+        let linesCleared = 0;
+        let level = 1;
+        let dropInterval = 1000; // ms
+
+        // Tetromino Queue & Bag
+        let bag = [];
+        let nextQueue = [];
+        let currentPiece = null;
+        let holdPiece = null;
+        let hasHeldThisTurn = false;
+
+        // Game Loop / Timers
+        let lastTime = 0;
+        let dropCounter = 0;
+        let gameActive = false;
+        let gamePaused = false;
+        let animationId = null;
+
+        // Line Clear Animation State
+        let clearedRows = [];
+        let clearAnimTimer = 0; // Frames count
+        const MAX_CLEAR_ANIM_FRAMES = 12;
+
+        // --- AUDIO ENGINE (Web Audio Synth) ---
+        let audioCtx = null;
+        let isMuted = true; // Muted by default to satisfy browser autoplay
+        let bgmIntervalId = null;
+        let bgmStep = 0;
+
+        function initAudio() {
+            if (audioCtx) return;
+            const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioCtxClass();
+        }
+
+        // SFX Synths
+        function playSound(type) {
+            if (isMuted || !audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'move') {
+                // Short, low snap
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.exponentialRampToValueAtTime(70, now + 0.05);
+
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.05);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } 
+            else if (type === 'rotate') {
+                // Retro synth chirp
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.exponentialRampToValueAtTime(380, now + 0.08);
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } 
+            else if (type === 'lock') {
+                // Dampened thud
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(90, now);
+                osc.frequency.exponentialRampToValueAtTime(30, now + 0.1);
+
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } 
+            else if (type === 'clear') {
+                // Happy chord chime (C major arpeggio)
+                const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+                notes.forEach((freq, idx) => {
+                    let osc = audioCtx.createOscillator();
+                    let gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+                    
+                    gain.gain.setValueAtTime(0.1, now + idx * 0.05);
+                    gain.gain.linearRampToValueAtTime(0.01, now + idx * 0.05 + 0.15);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.05);
+                    osc.stop(now + idx * 0.05 + 0.15);
+                });
+            } 
+            else if (type === 'tetris') {
+                // Double arpeggio, energetic success sound
+                const notes = [329.63, 392.00, 523.25, 659.25, 783.99, 1046.50]; // E4, G4, C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    let osc = audioCtx.createOscillator();
+                    let gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+                    
+                    gain.gain.setValueAtTime(0.12, now + idx * 0.04);
+                    gain.gain.linearRampToValueAtTime(0.01, now + idx * 0.04 + 0.25);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.04);
+                    osc.stop(now + idx * 0.04 + 0.25);
+                });
+            } 
+            else if (type === 'gameover') {
+                // Sad descending minor sweep
+                const notes = [392.00, 349.23, 311.13, 261.63]; // G4, F4, Eb4, C4
+                notes.forEach((freq, idx) => {
+                    let osc = audioCtx.createOscillator();
+                    let gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+                    
+                    // lowpass filter to make sawtooth softer
+                    let filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(300, now);
+
+                    gain.gain.setValueAtTime(0.12, now + idx * 0.15);
+                    gain.gain.linearRampToValueAtTime(0.01, now + idx * 0.15 + 0.3);
+                    
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(now + idx * 0.15);
+                    osc.stop(now + idx * 0.15 + 0.3);
+                });
+            }
+        }
+
+        // BGM Sequencer Loop (Retro lo-fi synthwave beat)
+        function startBGM() {
+            if (bgmIntervalId) return;
+            bgmStep = 0;
+            // 110 BPM -> 16th note step is 136ms
+            bgmIntervalId = setInterval(bgmPlayStep, 136);
+        }
+
+        function stopBGM() {
+            if (bgmIntervalId) {
+                clearInterval(bgmIntervalId);
+                bgmIntervalId = null;
+            }
+        }
+
+        function bgmPlayStep() {
+            if (isMuted || !audioCtx || !gameActive || gamePaused) return;
+            if (audioCtx.state === 'suspended') return;
+
+            const now = audioCtx.currentTime;
+            const step = bgmStep % 16;
+            
+            // Bassline sequence: A minor, G major, F major, E major chord roots (Am -> G -> F -> E)
+            let bassNote = 55.00; // A1
+            if (bgmStep < 16) {
+                bassNote = 55.00; // Am (A1)
+            } else if (bgmStep < 32) {
+                bassNote = 49.00; // G (G1 / B) -> let's play G1 = 49Hz
+            } else if (bgmStep < 48) {
+                bassNote = 43.65; // F1
+            } else {
+                bassNote = 41.20; // E1
+            }
+
+            // Play bass on offbeats & roots (groove)
+            if (step % 2 === 0) {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                let filter = audioCtx.createBiquadFilter();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(bassNote, now);
+                // Octave double check
+                if (step % 4 === 2) {
+                    osc.frequency.setValueAtTime(bassNote * 2, now); // Octave jump for groove
+                }
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(150, now);
+                filter.frequency.exponentialRampToValueAtTime(80, now + 0.1);
+
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+
+            // Drum Track
+            // Kick Drum on steps 0, 4, 8, 12
+            if (step % 4 === 0) {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(120, now);
+                osc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.linearRampToValueAtTime(0.001, now + 0.08);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            }
+
+            // Snare / Clap on steps 4, 12
+            if (step === 4 || step === 12) {
+                // Noise synthesis for snare
+                const bufferSize = audioCtx.sampleRate * 0.1;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                let noiseNode = audioCtx.createBufferSource();
+                noiseNode.buffer = buffer;
+
+                let filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1000, now);
+
+                let gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+                noiseNode.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                noiseNode.start(now);
+                noiseNode.stop(now + 0.1);
+            }
+
+            // Faint, lo-fi high-hat on offbeats (2, 6, 10, 14)
+            if (step % 4 === 2) {
+                const bufferSize = audioCtx.sampleRate * 0.03;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                let noiseNode = audioCtx.createBufferSource();
+                noiseNode.buffer = buffer;
+
+                let filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.setValueAtTime(7000, now);
+
+                let gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.015, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+                noiseNode.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                noiseNode.start(now);
+                noiseNode.stop(now + 0.03);
+            }
+
+            // Arpeggiator / Melody line (Lo-fi spacey chords)
+            // A simple 4-bar progression loop
+            const melodyNotes = [
+                // Bar 1 (Am)
+                [440.00, 523.25, 659.25, 880.00], // A4, C5, E5, A5
+                // Bar 2 (G)
+                [392.00, 493.88, 587.33, 783.99], // G4, B4, D5, G5
+                // Bar 3 (F)
+                [349.23, 440.00, 523.25, 698.46], // F4, A4, C5, F5
+                // Bar 4 (E)
+                [329.63, 415.30, 493.88, 659.25]  // E4, G#4, B4, E5
+            ];
+
+            const barIndex = Math.floor(bgmStep / 16);
+            const notesGroup = melodyNotes[barIndex];
+            
+            // Play arpeggio note on step 3, 6, 9, 12, 15 (syncopated)
+            if (step % 3 === 0 && step !== 0) {
+                let noteFreq = notesGroup[step % 4];
+                
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                let delay = audioCtx.createDelay();
+                let delayGain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(noteFreq, now);
+
+                gain.gain.setValueAtTime(0.03, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+                // Delay effect for cozy lofi mood
+                delay.delayTime.setValueAtTime(0.18, now);
+                delayGain.gain.setValueAtTime(0.4, now);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                // Route to delay
+                gain.connect(delay);
+                delay.connect(delayGain);
+                delayGain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+
+            bgmStep = (bgmStep + 1) % 64;
+        }
+
+        // --- TETRIS GAME LOGIC ---
+
+        function initGrid() {
+            grid = [];
+            for (let r = 0; r < ROWS; r++) {
+                grid.push(new Array(COLS).fill(0));
+            }
+        }
+
+        // 7-Bag Randomizer
+        function generateBag() {
+            const list = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+            // Shuffle
+            for (let i = list.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [list[i], list[j]] = [list[j], list[i]];
+            }
+            bag = list;
+        }
+
+        function getNextPiece() {
+            if (bag.length === 0) {
+                generateBag();
+            }
+            return bag.pop();
+        }
+
+        function initQueue() {
+            generateBag();
+            nextQueue = [];
+            for (let i = 0; i < 4; i++) {
+                nextQueue.push(getNextPiece());
+            }
+        }
+
+        class Piece {
+            constructor(type) {
+                this.type = type;
+                this.matrix = SHAPES[type];
+                this.x = Math.floor((COLS - this.matrix[0].length) / 2);
+                // I spawn offset
+                this.y = (type === 'I') ? -1 : 0;
+                this.rotation = 0; // 0, 1, 2, 3
+            }
+        }
+
+        function spawnPiece() {
+            const nextType = nextQueue.shift();
+            nextQueue.push(getNextPiece());
+            currentPiece = new Piece(nextType);
+            hasHeldThisTurn = false;
+
+            // Check collision immediately - game over condition
+            if (checkCollision(currentPiece.x, currentPiece.y, currentPiece.matrix)) {
+                gameOver();
+            }
+            
+            drawNext();
+        }
+
+        function checkCollision(px, py, matrix) {
+            for (let r = 0; r < matrix.length; r++) {
+                for (let c = 0; c < matrix[r].length; c++) {
+                    if (matrix[r][c]) {
+                        let boardX = px + c;
+                        let boardY = py + r;
+
+                        // Wall collision
+                        if (boardX < 0 || boardX >= COLS || boardY >= ROWS) {
+                            return true;
+                        }
+
+                        // Block collision (ignore buffer zones above screen)
+                        if (boardY >= 0 && grid[boardY][boardX]) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // SRS Rotations with Wall Kicks
+        function rotatePiece(dir) {
+            if (!currentPiece) return;
+            
+            // 1. Transpose and reverse matrix to perform rotation
+            const n = currentPiece.matrix.length;
+            const newMatrix = Array.from({ length: n }, () => new Array(n).fill(0));
+            
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    if (dir === 1) {
+                        // Clockwise
+                        newMatrix[c][n - 1 - r] = currentPiece.matrix[r][c];
+                    } else {
+                        // Counter-Clockwise
+                        newMatrix[n - 1 - c][r] = currentPiece.matrix[r][c];
+                    }
+                }
+            }
+
+            const fromRot = currentPiece.rotation;
+            const toRot = (fromRot + (dir === 1 ? 1 : 3)) % 4;
+
+            // 2. Determine Wall Kicks tests offsets
+            let kicks = [];
+            if (currentPiece.type === 'I') {
+                kicks = WALL_KICKS_I[`${fromRot}->${toRot}`] || [[0, 0]];
+            } else if (currentPiece.type === 'O') {
+                kicks = [[0, 0]];
+            } else {
+                kicks = WALL_KICKS_3X3[`${fromRot}->${toRot}`] || [[0, 0]];
+            }
+
+            // 3. Test each offset translation
+            for (let i = 0; i < kicks.length; i++) {
+                const [offsetX, offsetY] = kicks[i];
+                // Note standard SRS coordinates are flipped vertically compared to standard canvas Y axis
+                // SRS Y offset points UP (positive), so we subtract it for Canvas coordinate Y
+                const testX = currentPiece.x + offsetX;
+                const testY = currentPiece.y - offsetY;
+
+                if (!checkCollision(testX, testY, newMatrix)) {
+                    currentPiece.matrix = newMatrix;
+                    currentPiece.x = testX;
+                    currentPiece.y = testY;
+                    currentPiece.rotation = toRot;
+                    playSound('rotate');
+                    return;
+                }
+            }
+        }
+
+        function movePiece(dx) {
+            if (!currentPiece) return;
+            if (!checkCollision(currentPiece.x + dx, currentPiece.y, currentPiece.matrix)) {
+                currentPiece.x += dx;
+                playSound('move');
+            }
+        }
+
+        function dropPiece() {
+            if (!currentPiece) return;
+            
+            if (!checkCollision(currentPiece.x, currentPiece.y + 1, currentPiece.matrix)) {
+                currentPiece.y += 1;
+                dropCounter = 0;
+            } else {
+                lockPiece();
+            }
+        }
+
+        function softDrop() {
+            if (!currentPiece) return;
+            if (!checkCollision(currentPiece.x, currentPiece.y + 1, currentPiece.matrix)) {
+                currentPiece.y += 1;
+                score += 1;
+                updateStatsDisplay();
+                playSound('move');
+                dropCounter = 0;
+            }
+        }
+
+        function hardDrop() {
+            if (!currentPiece) return;
+            let count = 0;
+            while (!checkCollision(currentPiece.x, currentPiece.y + 1, currentPiece.matrix)) {
+                currentPiece.y += 1;
+                count++;
+            }
+            score += count * 2;
+            lockPiece();
+            playSound('lock');
+        }
+
+        function getGhostY() {
+            if (!currentPiece) return 0;
+            let tempY = currentPiece.y;
+            while (!checkCollision(currentPiece.x, tempY + 1, currentPiece.matrix)) {
+                tempY++;
+            }
+            return tempY;
+        }
+
+        function lockPiece() {
+            for (let r = 0; r < currentPiece.matrix.length; r++) {
+                for (let c = 0; c < currentPiece.matrix[r].length; c++) {
+                    if (currentPiece.matrix[r][c]) {
+                        let boardY = currentPiece.y + r;
+                        let boardX = currentPiece.x + c;
+                        
+                        if (boardY >= 0) {
+                            grid[boardY][boardX] = currentPiece.type;
+                        }
+                    }
+                }
+            }
+
+            playSound('lock');
+            checkLineClears();
+            
+            if (clearedRows.length === 0) {
+                spawnPiece();
+            }
+        }
+
+        function checkLineClears() {
+            clearedRows = [];
+            for (let r = ROWS - 1; r >= 0; r--) {
+                if (grid[r].every(val => val !== 0)) {
+                    clearedRows.push(r);
+                }
+            }
+
+            if (clearedRows.length > 0) {
+                // Pause gravity & input loop for the duration of the animation
+                clearAnimTimer = MAX_CLEAR_ANIM_FRAMES;
+                playSound(clearedRows.length === 4 ? 'tetris' : 'clear');
+            }
+        }
+
+        function executeLineClears() {
+            // Sort rows descending so index offsets don't change
+            clearedRows.sort((a, b) => b - a);
+
+            clearedRows.forEach(row => {
+                grid.splice(row, 1);
+                grid.unshift(new Array(COLS).fill(0));
+            });
+
+            // Score calculation
+            const baseScores = [0, 100, 300, 500, 800];
+            let scoredPoints = baseScores[clearedRows.length] * level;
+            score += scoredPoints;
+            linesCleared += clearedRows.length;
+
+            // Level up every 10 lines
+            level = Math.floor(linesCleared / 10) + 1;
+            
+            // Adjust gravity speeds
+            // Frequencies scaling down to keep it challenging but play-friendly
+            dropInterval = Math.max(80, 1000 - (level - 1) * 90);
+
+            clearedRows = [];
+            updateStatsDisplay();
+            spawnPiece();
+        }
+
+        function holdPieceAction() {
+            if (!currentPiece || hasHeldThisTurn) return;
+
+            const temp = holdPiece;
+            holdPiece = currentPiece.type;
+            
+            if (temp) {
+                currentPiece = new Piece(temp);
+            } else {
+                spawnPiece();
+            }
+            
+            hasHeldThisTurn = true;
+            playSound('rotate');
+            drawHold();
+        }
+
+        // --- GRAPHICS & CANVAS RENDERERS ---
+
+        // Draw individual canvas cells with Denim Twill styles & GUESS Triangle stamps
+        function drawRoundedRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        function drawCell(ctx, x, y, type, isGhost = false, customSize = BLOCK_SIZE) {
+            const size = customSize;
+            
+            ctx.save();
+            
+            let color = WASH_COLORS[type];
+            if (!color) {
+                ctx.restore();
+                return;
+            }
+
+            if (isGhost) {
+                // Faint stitching ghost outline
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([3, 3]);
+                drawRoundedRect(ctx, x + 2, y + 2, size - 4, size - 4, 3);
+                ctx.stroke();
+
+                // Faint question mark stamp
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.15, y + size * 0.2);
+                ctx.lineTo(x + size * 0.85, y + size * 0.2);
+                ctx.lineTo(x + size * 0.5, y + size * 0.85);
+                ctx.closePath();
+                ctx.stroke();
+
+                ctx.restore();
+                return;
+            }
+
+            // 1. Draw denim gradient base
+            let grad = ctx.createRadialGradient(
+                x + size/2, y + size/2, size/10,
+                x + size/2, y + size/2, size/2
+            );
+            grad.addColorStop(0, color.light);
+            grad.addColorStop(1, color.dark);
+            
+            ctx.fillStyle = grad;
+            drawRoundedRect(ctx, x + 1, y + 1, size - 2, size - 2, 4);
+            ctx.fill();
+
+            // 2. Draw orange fabric thread stitching
+            ctx.strokeStyle = "#e28743"; // Amber orange
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2, 2]);
+            drawRoundedRect(ctx, x + 3, y + 3, size - 6, size - 6, 2);
+            ctx.stroke();
+
+            // 3. Draw iconic GUESS triangle stamp
+            const tcX = x + size / 2;
+            const tcY = y + size / 2;
+            const tWidth = size * 0.65;
+            const tHeight = size * 0.55;
+
+            ctx.setLineDash([]); // Reset dashed lines
+            ctx.beginPath();
+            ctx.moveTo(tcX - tWidth / 2, tcY - tHeight / 3);
+            ctx.lineTo(tcX + tWidth / 2, tcY - tHeight / 3);
+            ctx.lineTo(tcX, tcY + (tHeight * 2/3));
+            ctx.closePath();
+
+            // White fill & Red border for guess triangle
+            ctx.fillStyle = "#fffcf9";
+            ctx.fill();
+            ctx.strokeStyle = "#d31211";
+            ctx.lineWidth = size >= 30 ? 1.5 : 1;
+            ctx.stroke();
+
+            // Draw "?" inside
+            ctx.strokeStyle = "#d31211";
+            ctx.lineWidth = size >= 30 ? 2 : 1;
+            ctx.beginPath();
+            
+            // Custom "?" bezier curves to look brand accurate
+            const qX = tcX;
+            const qY = tcY - tHeight/6;
+            ctx.moveTo(qX - tWidth*0.18, qY + tHeight*0.25);
+            ctx.bezierCurveTo(qX - tWidth*0.18, qY - tHeight*0.1, qX + tWidth*0.18, qY - tHeight*0.1, qX + tWidth*0.18, qY + tHeight*0.25);
+            ctx.bezierCurveTo(qX + tWidth*0.18, qY + tHeight*0.45, qX, qY + tHeight*0.5, qX, qY + tHeight*0.7);
+            ctx.stroke();
+
+            // Triangle dot of question mark
+            ctx.beginPath();
+            const dotY = qY + tHeight * 0.82;
+            const dotW = size >= 30 ? 3 : 2;
+            ctx.moveTo(qX - dotW/2, dotY);
+            ctx.lineTo(qX + dotW/2, dotY);
+            ctx.lineTo(qX, dotY + dotW*0.8);
+            ctx.closePath();
+            ctx.fillStyle = "#d31211";
+            ctx.fill();
+
+            // Draw mini "GUESS" text above "?" for larger block renders
+            if (size >= 35) {
+                ctx.fillStyle = "#d31211";
+                ctx.font = "bold 5px 'Outfit', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("GUESS", tcX, tcY - tHeight/5);
+            }
+
+            ctx.restore();
+        }
+
+        // Draw board grid lines with stitching details
+        function drawBoard() {
+            boardCtx.clearRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+
+            // Draw denim background fabric texture directly onto board
+            boardCtx.save();
+            boardCtx.fillStyle = '#080c14';
+            boardCtx.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+
+            // Subtle vertical and horizontal stitch guidelines
+            boardCtx.strokeStyle = 'rgba(217, 119, 6, 0.08)';
+            boardCtx.lineWidth = 1;
+            boardCtx.setLineDash([4, 6]);
+            
+            for (let c = 1; c < COLS; c++) {
+                boardCtx.beginPath();
+                boardCtx.moveTo(c * BLOCK_SIZE, 0);
+                boardCtx.lineTo(c * BLOCK_SIZE, BOARD_HEIGHT);
+                boardCtx.stroke();
+            }
+            for (let r = 1; r < ROWS; r++) {
+                boardCtx.beginPath();
+                boardCtx.moveTo(0, r * BLOCK_SIZE);
+                boardCtx.lineTo(BOARD_WIDTH, r * BLOCK_SIZE);
+                boardCtx.stroke();
+            }
+            boardCtx.restore();
+
+            // Draw Locked blocks
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (grid[r][c]) {
+                        drawCell(boardCtx, c * BLOCK_SIZE, r * BLOCK_SIZE, grid[r][c]);
+                    }
+                }
+            }
+
+            // Draw Ghost Piece
+            if (currentPiece && clearAnimTimer === 0) {
+                let ghostY = getGhostY();
+                for (let r = 0; r < currentPiece.matrix.length; r++) {
+                    for (let c = 0; c < currentPiece.matrix[r].length; c++) {
+                        if (currentPiece.matrix[r][c]) {
+                            drawCell(boardCtx, (currentPiece.x + c) * BLOCK_SIZE, (ghostY + r) * BLOCK_SIZE, currentPiece.type, true);
+                        }
+                    }
+                }
+            }
+
+            // Draw Active Piece
+            if (currentPiece && clearAnimTimer === 0) {
+                for (let r = 0; r < currentPiece.matrix.length; r++) {
+                    for (let c = 0; c < currentPiece.matrix[r].length; c++) {
+                        if (currentPiece.matrix[r][c]) {
+                            drawCell(boardCtx, (currentPiece.x + c) * BLOCK_SIZE, (currentPiece.y + r) * BLOCK_SIZE, currentPiece.type);
+                        }
+                    }
+                }
+            }
+
+            // Draw Line Clear Zipper Splits animation
+            if (clearAnimTimer > 0) {
+                let progress = (MAX_CLEAR_ANIM_FRAMES - clearAnimTimer) / MAX_CLEAR_ANIM_FRAMES;
+                
+                clearedRows.forEach(row => {
+                    // Draw splitting denim backdrop
+                    for (let col = 0; col < COLS; col++) {
+                        let cellX = col * BLOCK_SIZE;
+                        let cellY = row * BLOCK_SIZE;
+                        let cellProgress = col / COLS;
+                        
+                        if (cellProgress > progress) {
+                            drawCell(boardCtx, cellX, cellY, grid[row][col]);
+                        } else {
+                            // Splitted space
+                            boardCtx.fillStyle = '#060a12';
+                            boardCtx.fillRect(cellX, cellY, BLOCK_SIZE, BLOCK_SIZE);
+                            
+                            // Golden frayed denim threads
+                            boardCtx.strokeStyle = '#e28743';
+                            boardCtx.lineWidth = 1;
+                            boardCtx.beginPath();
+                            boardCtx.moveTo(cellX, cellY + BLOCK_SIZE/2 + (Math.random() - 0.5) * 5);
+                            boardCtx.lineTo(cellX + BLOCK_SIZE, cellY + BLOCK_SIZE/2 + (Math.random() - 0.5) * 5);
+                            boardCtx.stroke();
+                        }
+                    }
+
+                    // Zipper slide pull tab head
+                    let zipX = progress * BOARD_WIDTH;
+                    let zipY = row * BLOCK_SIZE + BLOCK_SIZE/2;
+
+                    boardCtx.save();
+                    boardCtx.fillStyle = '#d97706'; // Brass
+                    boardCtx.strokeStyle = '#7c2d12';
+                    boardCtx.lineWidth = 1.5;
+                    boardCtx.beginPath();
+                    // Draw a cute slider shape
+                    boardCtx.roundRect ? boardCtx.roundRect(zipX - 6, zipY - 9, 12, 18, 3) : boardCtx.rect(zipX - 6, zipY - 9, 12, 18);
+                    boardCtx.fill();
+                    boardCtx.stroke();
+
+                    // Metal pull tab ring
+                    boardCtx.fillStyle = '#f59e0b';
+                    boardCtx.beginPath();
+                    boardCtx.arc(zipX, zipY + 4, 3, 0, Math.PI * 2);
+                    boardCtx.fill();
+                    boardCtx.stroke();
+
+                    // Zipper teeth lines
+                    boardCtx.strokeStyle = '#94a3b8'; // silver teeth
+                    boardCtx.lineWidth = 2;
+                    boardCtx.setLineDash([4, 4]);
+                    boardCtx.beginPath();
+                    boardCtx.moveTo(zipX, row * BLOCK_SIZE + 2);
+                    boardCtx.lineTo(BOARD_WIDTH, row * BLOCK_SIZE + 2);
+                    boardCtx.moveTo(zipX, row * BLOCK_SIZE + BLOCK_SIZE - 2);
+                    boardCtx.lineTo(BOARD_WIDTH, row * BLOCK_SIZE + BLOCK_SIZE - 2);
+                    boardCtx.stroke();
+                    boardCtx.restore();
+                });
+            }
+        }
+
+        // Draw Next Pieces box
+        function drawNext() {
+            nextCtx.clearRect(0, 0, 90, 240);
+
+            // Subtle denim backdrop
+            nextCtx.fillStyle = 'rgba(10, 15, 26, 0.4)';
+            nextCtx.fillRect(0, 0, 90, 240);
+
+            // Draw next 3 pieces
+            for (let i = 0; i < 3; i++) {
+                const type = nextQueue[i];
+                const matrix = SHAPES[type];
+                const color = WASH_COLORS[type];
+
+                const cellSize = 18; // Smaller grid for preview
+                
+                // Centering math
+                const pWidth = matrix[0].length * cellSize;
+                const pHeight = matrix.length * cellSize;
+                const offsetX = (90 - pWidth) / 2;
+                const offsetY = 20 + i * 75 + (50 - pHeight) / 2;
+
+                for (let r = 0; r < matrix.length; r++) {
+                    for (let c = 0; c < matrix[r].length; c++) {
+                        if (matrix[r][c]) {
+                            drawCell(nextCtx, offsetX + c * cellSize, offsetY + r * cellSize, type, false, cellSize);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Draw Hold box
+        function drawHold() {
+            holdCtx.clearRect(0, 0, 90, 90);
+
+            // Subtle denim backdrop
+            holdCtx.fillStyle = 'rgba(10, 15, 26, 0.4)';
+            holdCtx.fillRect(0, 0, 90, 90);
+
+            if (holdPiece) {
+                const matrix = SHAPES[holdPiece];
+                const cellSize = 18;
+
+                // Centering math
+                const pWidth = matrix[0].length * cellSize;
+                const pHeight = matrix.length * cellSize;
+                const offsetX = (90 - pWidth) / 2;
+                const offsetY = (90 - pHeight) / 2;
+
+                for (let r = 0; r < matrix.length; r++) {
+                    for (let c = 0; c < matrix[r].length; c++) {
+                        if (matrix[r][c]) {
+                            drawCell(holdCtx, offsetX + c * cellSize, offsetY + r * cellSize, holdPiece, false, cellSize);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Update leather patch stats display
+        function updateStatsDisplay() {
+            // pad with zeroes
+            document.getElementById('score').innerText = String(score).padStart(6, '0');
+            document.getElementById('level').innerText = String(level).padStart(2, '0');
+            document.getElementById('lines').innerText = String(linesCleared).padStart(3, '0');
+        }
+
+        // --- GAME CONTROLLERS ---
+
+        function startGame() {
+            initAudio();
+            initGrid();
+            initQueue();
+            
+            score = 0;
+            linesCleared = 0;
+            level = 1;
+            dropInterval = 1000;
+            holdPiece = null;
+            hasHeldThisTurn = false;
+
+            updateStatsDisplay();
+            drawHold();
+            spawnPiece();
+
+            gameActive = true;
+            gamePaused = false;
+            lastTime = performance.now();
+            
+            document.getElementById('startOverlay').classList.add('hidden');
+            document.getElementById('pauseOverlay').classList.add('hidden');
+            document.getElementById('gameoverOverlay').classList.add('hidden');
+
+            startBGM();
+            if (animationId) cancelAnimationFrame(animationId);
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function pauseGame() {
+            if (!gameActive) return;
+            if (gamePaused) {
+                // Resume
+                gamePaused = false;
+                lastTime = performance.now();
+                document.getElementById('pauseOverlay').classList.add('hidden');
+                document.getElementById('pause-btn').innerText = "일시정지";
+                animationId = requestAnimationFrame(gameLoop);
+            } else {
+                // Pause
+                gamePaused = true;
+                document.getElementById('pauseOverlay').classList.remove('hidden');
+                document.getElementById('pause-btn').innerText = "재개";
+                cancelAnimationFrame(animationId);
+            }
+        }
+
+        function gameOver() {
+            gameActive = false;
+            cancelAnimationFrame(animationId);
+            playSound('gameover');
+            stopBGM();
+            
+            document.getElementById('finalScoreText').innerText = `최종 점수: ${score}`;
+            document.getElementById('gameoverOverlay').classList.remove('hidden');
+        }
+
+        // --- GAME LOOP ---
+
+        function gameLoop(time) {
+            if (!gameActive || gamePaused) return;
+
+            const delta = time - lastTime;
+            lastTime = time;
+
+            // Handle Line Clear Animation blocker
+            if (clearAnimTimer > 0) {
+                clearAnimTimer--;
+                if (clearAnimTimer === 0) {
+                    executeLineClears();
+                }
+            } else {
+                // Standard Gravity progress
+                dropCounter += delta;
+                if (dropCounter >= dropInterval) {
+                    dropPiece();
+                    dropCounter = 0;
+                }
+            }
+
+            drawBoard();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // --- CONTROLS LISTENERS ---
+
+        // Keyboard inputs
+        window.addEventListener('keydown', e => {
+            if (!gameActive || gamePaused) {
+                // Allow pause toggle if game active but paused
+                if (e.key.toLowerCase() === 'p' && gameActive) {
+                    pauseGame();
+                }
+                return;
+            }
+
+            switch(e.key) {
+                case 'ArrowLeft':
+                    movePiece(-1);
+                    break;
+                case 'ArrowRight':
+                    movePiece(1);
+                    break;
+                case 'ArrowUp':
+                    rotatePiece(1); // CW
+                    break;
+                case 'ArrowDown':
+                    softDrop();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    hardDrop();
+                    break;
+                case 'Shift':
+                case 'c':
+                case 'C':
+                    e.preventDefault();
+                    holdPieceAction();
+                    break;
+                case 'p':
+                case 'P':
+                    pauseGame();
+                    break;
+            }
+        });
+
+        // Click buttons listeners
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+        document.getElementById('resume-btn').addEventListener('click', pauseGame);
+        document.getElementById('pause-btn').addEventListener('click', () => {
+            if (gameActive) pauseGame();
+        });
+
+        // Sound volume manager toggle
+        const muteBtn = document.getElementById('mute-btn');
+        muteBtn.addEventListener('click', () => {
+            initAudio();
+            isMuted = !isMuted;
+            if (isMuted) {
+                muteBtn.innerText = "소리 켜기";
+                muteBtn.classList.remove('muted');
+                stopBGM();
+            } else {
+                muteBtn.innerText = "소리 끄기";
+                muteBtn.classList.add('muted');
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                if (gameActive && !gamePaused) {
+                    startBGM();
+                }
+            }
+        });
+
+        // Mobile touch controls mappings
+        document.getElementById('touch-left').addEventListener('touchstart', e => { e.preventDefault(); movePiece(-1); });
+        document.getElementById('touch-right').addEventListener('touchstart', e => { e.preventDefault(); movePiece(1); });
+        document.getElementById('touch-rot-cw').addEventListener('touchstart', e => { e.preventDefault(); rotatePiece(1); });
+        document.getElementById('touch-rot-ccw').addEventListener('touchstart', e => { e.preventDefault(); rotatePiece(-1); });
+        document.getElementById('touch-soft').addEventListener('touchstart', e => { e.preventDefault(); softDrop(); });
+        document.getElementById('touch-hard').addEventListener('touchstart', e => { e.preventDefault(); hardDrop(); });
+        document.getElementById('touch-hold').addEventListener('touchstart', e => { e.preventDefault(); holdPieceAction(); });
+
+        // Touch clicks fallback for debugging on desktop devtools
+        document.getElementById('touch-left').addEventListener('click', () => { if(window.innerWidth <= 620) movePiece(-1); });
+        document.getElementById('touch-right').addEventListener('click', () => { if(window.innerWidth <= 620) movePiece(1); });
+        document.getElementById('touch-rot-cw').addEventListener('click', () => { if(window.innerWidth <= 620) rotatePiece(1); });
+        document.getElementById('touch-rot-ccw').addEventListener('click', () => { if(window.innerWidth <= 620) rotatePiece(-1); });
+        document.getElementById('touch-soft').addEventListener('click', () => { if(window.innerWidth <= 620) softDrop(); });
+        document.getElementById('touch-hard').addEventListener('click', () => { if(window.innerWidth <= 620) hardDrop(); });
+        document.getElementById('touch-hold').addEventListener('click', () => { if(window.innerWidth <= 620) holdPieceAction(); });
+
+        // Handle page visibility visibilitychange to pause audio/game loop
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                if (gameActive && !gamePaused) {
+                    pauseGame();
+                }
+            }
+        });
+
+        // Initial preview drawing before play
+        function drawInitialPreview() {
+            boardCtx.fillStyle = '#080c14';
+            boardCtx.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+            
+            // Draw a decorative stitching pattern or logo text
+            boardCtx.save();
+            boardCtx.strokeStyle = 'rgba(217, 119, 6, 0.2)';
+            boardCtx.lineWidth = 2;
+            boardCtx.setLineDash([4, 6]);
+            boardCtx.strokeRect(10, 10, BOARD_WIDTH - 20, BOARD_HEIGHT - 20);
+            
+            boardCtx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+            boardCtx.font = "bold 40px 'Cinzel', serif";
+            boardCtx.textAlign = "center";
+            boardCtx.fillText("GUESS", BOARD_WIDTH / 2, BOARD_HEIGHT / 2 - 20);
+            boardCtx.font = "bold 15px 'Outfit', sans-serif";
+            boardCtx.fillText("JEANS TETRIS", BOARD_WIDTH / 2, BOARD_HEIGHT / 2 + 15);
+            boardCtx.restore();
+
+            nextCtx.fillStyle = 'rgba(10, 15, 26, 0.4)';
+            nextCtx.fillRect(0, 0, 90, 240);
+            holdCtx.fillStyle = 'rgba(10, 15, 26, 0.4)';
+            holdCtx.fillRect(0, 0, 90, 90);
+        }
+
+        drawInitialPreview();
+    </script>
+</body>
+</html>
